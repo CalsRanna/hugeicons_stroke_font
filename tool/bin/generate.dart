@@ -1,4 +1,4 @@
-// Regenerates the hugeicons_font package from an official `hugeicons` release.
+// Regenerates the hugeicons_stroke_font package from an official `hugeicons` release.
 //
 // Usage:
 //   dart run bin/generate.dart [<hugeicons-version>] [--sample=N]
@@ -22,7 +22,7 @@ const _defaultVersion = '4.5.0';
 
 /// Placeholder package name; must match pubspec.yaml `name` and the generated
 /// `fontPackage`.
-const _packageName = 'hugeicons_font';
+const _packageName = 'hugeicons_stroke_font';
 
 Future<void> main(List<String> args) async {
   final positional = args.where((a) => !a.startsWith('--')).toList();

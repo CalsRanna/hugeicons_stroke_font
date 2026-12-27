@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons_font/hugeicons.dart';
+import 'package:hugeicons_stroke_font/hugeicons.dart';
 
 void main() => runApp(const ExampleApp());
 
@@ -9,7 +9,7 @@ class ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'hugeicons_font example',
+      title: 'hugeicons_stroke_font example',
       theme: ThemeData(colorSchemeSeed: Colors.indigo),
       home: const _HomePage(),
     );
@@ -53,7 +53,7 @@ class _HomePageState extends State<_HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('hugeicons_font')),
+      appBar: AppBar(title: const Text('hugeicons_stroke_font')),
       body: Column(
         children: [
           Padding(

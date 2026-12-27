@@ -1,5 +1,5 @@
-name: hugeicons_font_tool
-description: Regenerates hugeicons_font from an official hugeicons release.
+name: hugeicons_stroke_font_tool
+description: Regenerates hugeicons_stroke_font from an official hugeicons release.
 publish_to: none
 
 environment:

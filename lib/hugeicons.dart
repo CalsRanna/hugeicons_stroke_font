@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// Stroke width: `Icon(..., weight: 0.5..3.0)`, default 1.5.
 abstract final class HugeIcons {
   static const fontFamily = 'HugeIcons';
-  static const fontPackage = 'hugeicons_font';
+  static const fontPackage = 'hugeicons_stroke_font';
 
   static const IconData strokeRounded1stBracket = IconData(0xe000, fontFamily: fontFamily, fontPackage: fontPackage);
 

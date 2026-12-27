@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hugeicons_font/hugeicons.dart';
+import 'package:hugeicons_stroke_font/hugeicons.dart';
 import 'package:hugeicons/hugeicons.dart' as official;
 
 void main() {
@@ -11,7 +11,7 @@ void main() {
     expect(HugeIcons.strokeRounded24HoursClock, isA<IconData>());
     expect(HugeIcons.strokeRoundedGoBackward10Sec, isA<IconData>());
     expect(HugeIcons.strokeRoundedHome01.fontFamily, 'HugeIcons');
-    expect(HugeIcons.strokeRoundedHome01.fontPackage, 'hugeicons_font');
+    expect(HugeIcons.strokeRoundedHome01.fontPackage, 'hugeicons_stroke_font');
 
     // The same official names exist on the official package.
     expect(official.HugeIcons.strokeRoundedHome01, isA<List<List<dynamic>>>());

@@ -1,5 +1,5 @@
-name: hugeicons_font_example
-description: Shows hugeicons_font icons with Flutter's Icon widget.
+name: hugeicons_stroke_font_example
+description: Shows hugeicons_stroke_font icons with Flutter's Icon widget.
 publish_to: none
 
 environment:
@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  hugeicons_font:
+  hugeicons_stroke_font:
     path: ../
 
 flutter:

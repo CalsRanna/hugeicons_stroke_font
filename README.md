@@ -1,4 +1,4 @@
-# hugeicons_font
+# hugeicons_stroke_font
 
 [Hugeicons](https://hugeicons.com)（免费 Stroke Rounded 图标集）的可变线宽字体版，供 Flutter 原生 `Icon` 组件使用。
 
@@ -13,14 +13,14 @@
 
 ```yaml
 dependencies:
-  hugeicons_font:
+  hugeicons_stroke_font:
     git:
-      url: git@github.com:<you>/hugeicons_font.git
+      url: git@github.com:<you>/hugeicons_stroke_font.git
       ref: main
 ```
 
 ```dart
-import 'package:hugeicons_font/hugeicons.dart';
+import 'package:hugeicons_stroke_font/hugeicons.dart';
 
 Icon(HugeIcons.strokeRoundedHome01)                    // 默认 1.5
 Icon(HugeIcons.strokeRoundedHome01, size: 24, weight: 0.5)  // 细

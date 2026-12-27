@@ -13,7 +13,7 @@ Currently generated from official `hugeicons` **4.5.0**.
 
 ```yaml
 dependencies:
-  hugeicons_stroke_font: ^0.1.0
+  hugeicons_stroke_font: ^0.1.1
 ```
 
 ```dart

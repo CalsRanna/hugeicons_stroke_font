@@ -2,7 +2,7 @@ name: hugeicons_stroke_font
 description: >-
   Hugeicons (free stroke-rounded set) as a variable-stroke icon font for
   Flutter's Icon widget. Constant names match the official hugeicons package.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/CalsRanna/hugeicons_stroke_font
 
 environment:

@@ -1,3 +1,8 @@
+## 0.1.1
+
+* English README.
+* Add `repository` metadata pointing at the GitHub repository.
+
 ## 0.1.0
 
 * Initial release.

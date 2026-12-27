@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons_stroke_font/hugeicons.dart';
+import 'package:hugeicons_stroke_font/hugeicons_stroke_font.dart';
 
 void main() => runApp(const ExampleApp());
 

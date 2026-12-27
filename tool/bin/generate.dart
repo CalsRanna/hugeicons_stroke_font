@@ -9,7 +9,7 @@
 //   3. Collapse aliases that share geometry; write one SVG per unique glyph,
 //      named with the exact official identifier.
 //   4. Convert them into a variable-stroke OTF with fontify_plus.
-//   5. Write lib/hugeicons.dart keeping every official name: real glyphs as
+//   5. Write lib/hugeicons_stroke_font.dart keeping every official name: real glyphs as
 //      IconData, the official deprecated aliases as deprecated aliases.
 
 import 'dart:convert';
@@ -149,7 +149,7 @@ Future<void> main(List<String> args) async {
       : Directory(p.join(cacheDir.path, 'sample-out'))..createSync(recursive: true);
   final fontFile = p.join(outDir.path, 'fonts', 'HugeIcons.otf');
   final classFile = sample == null
-      ? p.join(outDir.path, 'lib', 'hugeicons.dart')
+      ? p.join(outDir.path, 'lib', 'hugeicons_stroke_font.dart')
       : p.join(outDir.path, 'hugeicons_sample.dart');
   Directory(p.dirname(fontFile)).createSync(recursive: true);
   Directory(p.dirname(classFile)).createSync(recursive: true);

@@ -1,0 +1,7 @@
+# Generator tooling and local caches are kept in the git repo only.
+tool/
+.dart_tool/
+build/
+pubspec.lock
+example/.dart_tool/
+example/pubspec.lock

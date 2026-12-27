@@ -13,14 +13,11 @@
 
 ```yaml
 dependencies:
-  hugeicons_stroke_font:
-    git:
-      url: git@github.com:<you>/hugeicons_stroke_font.git
-      ref: main
+  hugeicons_stroke_font: ^0.1.0
 ```
 
 ```dart
-import 'package:hugeicons_stroke_font/hugeicons.dart';
+import 'package:hugeicons_stroke_font/hugeicons_stroke_font.dart';
 
 Icon(HugeIcons.strokeRoundedHome01)                    // 默认 1.5
 Icon(HugeIcons.strokeRoundedHome01, size: 24, weight: 0.5)  // 细
@@ -51,7 +48,7 @@ dart run bin/generate.dart 4.5.0     # 传官方 hugeicons 的版本号
 生成器会：从 pub.dev 下载官方 `hugeicons-<版本>.tar.gz` → 解析 `lib/hugeicons.dart` 与
 `lib/styles/stroke_rounded.dart` 得到全部官方名字与 SVG 元素数据 → 每个唯一字形重建为
 SVG（文件名即官方标识符）→ 用 `fontify_plus` 生成可变字体 `fonts/HugeIcons.otf` 和
-`lib/hugeicons.dart` → 按官方顺序写出全部 6,107 个名字（含 `@Deprecated` 注解）。
+`lib/hugeicons_stroke_font.dart` → 按官方顺序写出全部 6,107 个名字（含 `@Deprecated` 注解）。
 缓存位于 `tool/.cache/`（已 gitignore）。
 
 更新后跑：
@@ -64,9 +61,9 @@ flutter test
 ## 目录
 
 ```
-lib/hugeicons.dart     生成物：HugeIcons 类（6,107 个 IconData 常量）
+lib/hugeicons_stroke_font.dart    生成物：HugeIcons 类（6,107 个 IconData 常量）
 fonts/HugeIcons.otf    生成物：可变字体（wght 0.5–3.0，默认 1.5），约 8.8 MB
-tool/bin/generate.dart 生成器
+tool/bin/generate.dart 生成器（只在 git 仓库里，不随 pub 包发布）
 test/                  测试（含与官方包同名的编译期校验）
 example/               示例
 ```

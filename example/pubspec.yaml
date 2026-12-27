@@ -1,0 +1,15 @@
+name: hugeicons_font_example
+description: Shows hugeicons_font icons with Flutter's Icon widget.
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  hugeicons_font:
+    path: ../
+
+flutter:
+  uses-material-design: true

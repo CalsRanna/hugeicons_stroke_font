@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+tool/.dart_tool/
+tool/.cache/
+pubspec.lock
+tool/pubspec.lock
+.DS_Store

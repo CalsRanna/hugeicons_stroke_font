@@ -8,12 +8,14 @@
 //   2. Read every `HugeIcons.strokeRoundedXxx` name and its SVG element data.
 //   3. Collapse aliases that share geometry; write one SVG per unique glyph,
 //      named with the exact official identifier.
-//   4. Convert them into a variable-stroke OTF with fontify_plus.
+//   4. Convert them into a variable-stroke OTF with fontify_plus, then remap
+//      its `wght` axis to the CSS weight scale 100-900 (default 400).
 //   5. Write lib/hugeicons_stroke_font.dart keeping every official name: real glyphs as
 //      IconData, the official deprecated aliases as deprecated aliases.
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fontify_plus/fontify_plus.dart';
 import 'package:path/path.dart' as p;
@@ -23,6 +25,19 @@ const _defaultVersion = '4.5.0';
 /// Placeholder package name; must match pubspec.yaml `name` and the generated
 /// `fontPackage`.
 const _packageName = 'hugeicons_stroke_font';
+
+/// User coordinates for the font's `wght` axis: the CSS weight scale.
+///
+/// Flutter's `Icon` falls back to `IconThemeData.weight`, whose fallback is
+/// 400.0, and always passes it as `FontVariation('wght', ...)`. So 400 must
+/// be the designed stroke width (1.5) for `Icon(icon)` with no `weight` to
+/// render as drawn. fontify_plus builds the masters at stroke width 0.5
+/// (thinnest) and 3.0 (thickest) with 1.5 as the default instance; this
+/// relabels the axis to 100 / 900 around 400 — normalization is relative to
+/// the default, so the outlines and variations stay untouched.
+const _wghtMin = 100.0;
+const _wghtDefault = 400.0;
+const _wghtMax = 900.0;
 
 Future<void> main(List<String> args) async {
   final positional = args.where((a) => !a.startsWith('--')).toList();
@@ -174,6 +189,16 @@ Future<void> main(List<String> args) async {
   stdout.writeln(
     'fontify_plus finished in ${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1)}s',
   );
+  _remapWghtAxis(
+    fontFile,
+    minValue: _wghtMin,
+    defaultValue: _wghtDefault,
+    maxValue: _wghtMax,
+  );
+  stdout.writeln(
+    'Remapped wght axis to $_wghtMin / $_wghtDefault / $_wghtMax '
+    '(100 = stroke 0.5, 400 = stroke 1.5, 900 = stroke 3.0)',
+  );
 
   if (sample != null) {
     stdout.writeln('Sample output: $classFile');
@@ -227,7 +252,9 @@ Future<void> main(List<String> args) async {
     ..writeln('/// `HugeIcon(icon: HugeIcons.strokeRoundedXxx)` becomes')
     ..writeln('/// `Icon(HugeIcons.strokeRoundedXxx)`.')
     ..writeln('///')
-    ..writeln('/// Stroke width: `Icon(..., weight: 0.5..3.0)`, default 1.5.')
+    ..writeln('/// Stroke width: `Icon(..., weight: 100..900)` on the CSS weight scale.')
+    ..writeln('/// 400 is the `Icon` default and draws the designed 1.5 stroke;')
+    ..writeln('/// 100 is the thinnest (0.5) and 900 the thickest (3.0).')
     ..writeln('abstract final class HugeIcons {')
     ..writeln("  static const fontFamily = 'HugeIcons';")
     ..writeln("  static const fontPackage = '$_packageName';");
@@ -667,4 +694,122 @@ String _buildSvg(List<List<dynamic>> iconData) {
   if (openGroup != null) buffer.write('</g>');
   buffer.write('</svg>');
   return buffer.toString();
+}
+
+// -----------------------------------------------------------------------------
+// wght axis relabeling
+// -----------------------------------------------------------------------------
+
+/// Rewrites the `wght` axis user coordinates of [fontPath] in place.
+///
+/// Only the coordinate labels change; the masters and variation regions are
+/// defined relative to the default instance, so the rendered designs for
+/// min / default / max stay exactly as fontify_plus built them.
+void _remapWghtAxis(
+  String fontPath, {
+  required double minValue,
+  required double defaultValue,
+  required double maxValue,
+}) {
+  final bytes = File(fontPath).readAsBytesSync();
+  final data = ByteData.sublistView(bytes);
+  final numTables = data.getUint16(4);
+  int? fvarOffset;
+  int? fvarEntry;
+  int? headOffset;
+  for (var i = 0; i < numTables; i++) {
+    final entry = 12 + i * 16;
+    final tag = String.fromCharCodes(bytes.sublist(entry, entry + 4));
+    if (tag == 'fvar') {
+      fvarEntry = entry;
+      fvarOffset = data.getUint32(entry + 8);
+    } else if (tag == 'head') {
+      headOffset = data.getUint32(entry + 8);
+    }
+  }
+  if (fvarOffset == null || fvarEntry == null || headOffset == null) {
+    throw StateError('Missing fvar/head table in $fontPath');
+  }
+
+  final axisIndex = _findWghtAxis(data, bytes, fvarOffset);
+  if (axisIndex < 0) {
+    throw StateError('No wght axis in $fontPath');
+  }
+  final axisOffset = fvarOffset +
+      data.getUint16(fvarOffset + 4) +
+      axisIndex * data.getUint16(fvarOffset + 10);
+  _writeFixed(data, axisOffset + 4, minValue);
+  _writeFixed(data, axisOffset + 8, defaultValue);
+  _writeFixed(data, axisOffset + 12, maxValue);
+
+  // fvar changed: refresh its checksum in the table directory.
+  final fvarLength = data.getUint32(fvarEntry + 12);
+  data.setUint32(fvarEntry + 4, _tableChecksum(data, fvarOffset, fvarLength));
+
+  // head.checkSumAdjustment covers the whole font.
+  data.setUint32(headOffset + 8, 0);
+  final total = _tableChecksum(data, 0, bytes.length);
+  data.setUint32(headOffset + 8, (0xB1B0AFBA - total) & 0xFFFFFFFF);
+
+  File(fontPath).writeAsBytesSync(bytes);
+
+  // Verify by re-reading the written font.
+  final checkBytes = File(fontPath).readAsBytesSync();
+  final check = ByteData.sublistView(checkBytes);
+  final checkFvar = _tableOffset(check, checkBytes, 'fvar');
+  final checkIndex = _findWghtAxis(check, checkBytes, checkFvar);
+  final checkAxis =
+      checkFvar + check.getUint16(checkFvar + 4) + checkIndex * check.getUint16(checkFvar + 10);
+  final actual = (
+    _readFixed(check, checkAxis + 4),
+    _readFixed(check, checkAxis + 8),
+    _readFixed(check, checkAxis + 12),
+  );
+  if (actual != (minValue, defaultValue, maxValue)) {
+    throw StateError('wght axis remap failed: got $actual');
+  }
+}
+
+int _tableOffset(ByteData data, Uint8List bytes, String name) {
+  final numTables = data.getUint16(4);
+  for (var i = 0; i < numTables; i++) {
+    final entry = 12 + i * 16;
+    if (String.fromCharCodes(bytes.sublist(entry, entry + 4)) == name) {
+      return data.getUint32(entry + 8);
+    }
+  }
+  throw StateError('Table $name not found');
+}
+
+int _findWghtAxis(ByteData data, Uint8List bytes, int fvarOffset) {
+  final axesArrayOffset = data.getUint16(fvarOffset + 4);
+  final axisCount = data.getUint16(fvarOffset + 8);
+  final axisSize = data.getUint16(fvarOffset + 10);
+  for (var i = 0; i < axisCount; i++) {
+    final axis = fvarOffset + axesArrayOffset + i * axisSize;
+    if (String.fromCharCodes(bytes.sublist(axis, axis + 4)) == 'wght') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+void _writeFixed(ByteData data, int offset, double value) {
+  data.setInt32(offset, (value * 65536).round());
+}
+
+double _readFixed(ByteData data, int offset) => data.getInt32(offset) / 65536.0;
+
+/// OpenType table checksum: sum of big-endian uint32 words, zero-padded.
+int _tableChecksum(ByteData data, int offset, int length) {
+  var sum = 0;
+  final end = offset + length;
+  for (var i = offset; i < end; i += 4) {
+    var word = 0;
+    for (var k = 0; k < 4; k++) {
+      word = (word << 8) | (i + k < end ? data.getUint8(i + k) : 0);
+    }
+    sum = (sum + word) & 0xFFFFFFFF;
+  }
+  return sum;
 }

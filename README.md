@@ -4,7 +4,7 @@ A variable-stroke font build of [Hugeicons](https://hugeicons.com) (the free Str
 
 - Use `Icon(HugeIcons.strokeRoundedHome01, size: 24)` instead of the official `HugeIcon(icon: HugeIcons.strokeRoundedHome01)`.
 - **Constant names match the official `hugeicons` package one-for-one**: all 6,107 names are present, including the ones the official package marks `@Deprecated` (also marked `@Deprecated` here and still usable).
-- Adjustable stroke width: `Icon(..., weight: 0.5 .. 3.0)`; defaults to 1.5 (Hugeicons' designed width).
+- Adjustable stroke width on the CSS weight scale: `Icon(..., weight: 100 .. 900)`. `400` — also what `Icon` uses when `weight` is omitted — is Hugeicons' designed 1.5 stroke; `100` is the thinnest (0.5) and `900` the thickest (3.0).
 - No `flutter_svg` dependency. Works anywhere `IconData` is accepted: `IconTheme`, `IconButton`, `NavigationBar`, and so on.
 
 Currently generated from official `hugeicons` **4.5.0**.
@@ -13,20 +13,46 @@ Currently generated from official `hugeicons` **4.5.0**.
 
 ```yaml
 dependencies:
-  hugeicons_stroke_font: ^0.1.1
+  hugeicons_stroke_font: ^0.2.0
 ```
 
 ```dart
 import 'package:hugeicons_stroke_font/hugeicons_stroke_font.dart';
 
-Icon(HugeIcons.strokeRoundedHome01)                          // default 1.5
-Icon(HugeIcons.strokeRoundedHome01, size: 24, weight: 0.5)  // thin
-Icon(HugeIcons.strokeRoundedSearch01, color: Colors.teal, weight: 2)
+Icon(HugeIcons.strokeRoundedHome01)                           // weight 400 -> stroke 1.5
+Icon(HugeIcons.strokeRoundedHome01, size: 24, weight: 100)   // thinnest, stroke 0.5
+Icon(HugeIcons.strokeRoundedSearch01, color: Colors.teal, weight: 700) // stroke 2.4
 IconButton(icon: Icon(HugeIcons.strokeRoundedSettings02), onPressed: () {})
 ```
 
+### Stroke width and the weight scale
+
+The font's `wght` axis uses the CSS weight scale 100–900 with 400 as the default instance.
+This matters because Flutter's `Icon` does not leave `wght` unset when `weight` is omitted:
+it reads `IconTheme.of(context).weight`, whose fallback is `400.0`, and always passes
+`FontVariation('wght', ...)`. Mapping 400 to the designed 1.5 stroke is what makes
+`Icon(HugeIcons.strokeRoundedHome01)` render at 1.5.
+
+| `weight` | stroke width |
+|---|---|
+| 100 | 0.5 |
+| 200 | 0.83 |
+| 300 | 1.17 |
+| 400 (default) | 1.5 |
+| 500 | 1.8 |
+| 600 | 2.1 |
+| 700 | 2.4 |
+| 800 | 2.7 |
+| 900 | 3.0 |
+
+Values in between interpolate linearly on the 100–400 and 400–900 segments.
+
 `Icon.weight` requires Flutter 3.16+. On older Flutter versions use
-`Text(String.fromCharCode(HugeIcons.strokeRoundedHome01.codePoint), style: TextStyle(fontFamily: HugeIcons.fontFamily, package: HugeIcons.fontPackage, fontSize: 24, fontVariations: [FontVariation('wght', 1.5)]))`.
+`Text(String.fromCharCode(HugeIcons.strokeRoundedHome01.codePoint), style: TextStyle(fontFamily: HugeIcons.fontFamily, package: HugeIcons.fontPackage, fontSize: 24, fontVariations: [FontVariation('wght', 400)]))`.
+
+> Upgrading from 0.1.x: the axis was relabelled from literal stroke widths (0.5–3.0) to
+> 100–900. Replace `weight: 0.5..3.0` calls with values from the table above; an omitted
+> `weight` now renders at 1.5 instead of being clamped to the thickest stroke (3.0).
 
 ## Naming
 
@@ -49,8 +75,9 @@ The generator downloads the official `hugeicons-<version>.tar.gz` from pub.dev, 
 `lib/hugeicons.dart` and `lib/styles/stroke_rounded.dart` to collect every official name and
 its SVG element data, rebuilds each unique glyph as an SVG (the file name is the official
 identifier), runs `fontify_plus` to produce the variable font `fonts/HugeIcons.otf` and
-`lib/hugeicons_stroke_font.dart`, and writes all 6,107 names in official order (with their
-`@Deprecated` annotations). Its cache lives in `tool/.cache/` (gitignored).
+`lib/hugeicons_stroke_font.dart`, relabels the font's `wght` axis to 100 / 400 / 900 (see
+above), and writes all 6,107 names in official order (with their `@Deprecated` annotations).
+Its cache lives in `tool/.cache/` (gitignored).
 
 After updating, run:
 
@@ -63,7 +90,7 @@ flutter test
 
 ```
 lib/hugeicons_stroke_font.dart    generated: the HugeIcons class (6,107 IconData constants)
-fonts/HugeIcons.otf               generated: variable font (wght 0.5–3.0, default 1.5), ~8.8 MB
+fonts/HugeIcons.otf               generated: variable font (wght 100–900, default 400 = stroke 1.5), ~8.8 MB
 tool/bin/generate.dart            generator (kept in the git repo only, not in the pub package)
 test/                             tests (including compile-time checks against the official names)
 example/                          example app

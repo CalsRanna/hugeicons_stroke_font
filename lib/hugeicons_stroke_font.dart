@@ -13,7 +13,9 @@ import 'package:flutter/widgets.dart';
 /// `HugeIcon(icon: HugeIcons.strokeRoundedXxx)` becomes
 /// `Icon(HugeIcons.strokeRoundedXxx)`.
 ///
-/// Stroke width: `Icon(..., weight: 0.5..3.0)`, default 1.5.
+/// Stroke width: `Icon(..., weight: 100..900)` on the CSS weight scale.
+/// 400 is the `Icon` default and draws the designed 1.5 stroke;
+/// 100 is the thinnest (0.5) and 900 the thickest (3.0).
 abstract final class HugeIcons {
   static const fontFamily = 'HugeIcons';
   static const fontPackage = 'hugeicons_stroke_font';

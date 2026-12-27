@@ -24,7 +24,7 @@ class _HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<_HomePage> {
-  double _weight = 1.5;
+  double _weight = 400;
   double _size = 32;
 
   static const _icons = <IconData>[
@@ -66,16 +66,16 @@ class _HomePageState extends State<_HomePage> {
                     Expanded(
                       child: Slider(
                         value: _weight,
-                        min: 0.5,
-                        max: 3.0,
-                        divisions: 25,
-                        label: _weight.toStringAsFixed(1),
+                        min: 100,
+                        max: 900,
+                        divisions: 32,
+                        label: _weight.toStringAsFixed(0),
                         onChanged: (v) => setState(() => _weight = v),
                       ),
                     ),
                     SizedBox(
                       width: 40,
-                      child: Text(_weight.toStringAsFixed(1)),
+                      child: Text(_weight.toStringAsFixed(0)),
                     ),
                   ],
                 ),

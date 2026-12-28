@@ -1,3 +1,16 @@
+## 0.2.1
+
+* Lower the Flutter constraint from `>=3.16.0` to `>=3.10.0`. `Icon.weight` and
+  `IconThemeData.weight` have been available since Flutter 3.10, and nothing else in the
+  package needs a newer SDK.
+* README: correct the icon tree-shaking note. A non-constant `IconData` does not pull the
+  whole font into the bundle — Flutter's icon tree shaker aborts the release build with
+  `This application cannot tree shake icons fonts.` Use the `HugeIcons` constants (or a
+  `const` list of them); if a runtime-constructed `IconData` is unavoidable, build with
+  `--no-tree-shake-icons`.
+* README: drop the `Text`-based fallback for Flutter < 3.16. The package now installs on
+  Flutter 3.10+, where `Icon.weight` is available, so there is no SDK without `weight`.
+
 ## 0.2.0
 
 * **Breaking:** the font's `wght` axis now uses the CSS weight scale

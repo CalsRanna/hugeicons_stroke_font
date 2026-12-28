@@ -6,6 +6,7 @@ A variable-stroke font build of [Hugeicons](https://hugeicons.com) (the free Str
 - **Constant names match the official `hugeicons` package one-for-one**: all 6,107 names are present, including the ones the official package marks `@Deprecated` (also marked `@Deprecated` here and still usable).
 - Adjustable stroke width on the CSS weight scale: `Icon(..., weight: 100 .. 900)`. `400` — also what `Icon` uses when `weight` is omitted — is Hugeicons' designed 1.5 stroke; `100` is the thinnest (0.5) and `900` the thickest (3.0).
 - No `flutter_svg` dependency. Works anywhere `IconData` is accepted: `IconTheme`, `IconButton`, `NavigationBar`, and so on.
+- Requires Flutter 3.10 or newer.
 
 Currently generated from official `hugeicons` **4.5.0**.
 
@@ -13,7 +14,7 @@ Currently generated from official `hugeicons` **4.5.0**.
 
 ```yaml
 dependencies:
-  hugeicons_stroke_font: ^0.2.0
+  hugeicons_stroke_font: ^0.2.1
 ```
 
 ```dart
@@ -47,8 +48,9 @@ it reads `IconTheme.of(context).weight`, whose fallback is `400.0`, and always p
 
 Values in between interpolate linearly on the 100–400 and 400–900 segments.
 
-`Icon.weight` requires Flutter 3.16+. On older Flutter versions use
-`Text(String.fromCharCode(HugeIcons.strokeRoundedHome01.codePoint), style: TextStyle(fontFamily: HugeIcons.fontFamily, package: HugeIcons.fontPackage, fontSize: 24, fontVariations: [FontVariation('wght', 400)]))`.
+`Icon.weight` and `IconThemeData.weight` have been available since Flutter 3.10, and this
+package requires Flutter 3.10 or newer, so the `weight` argument is always available —
+there is no older-SDK fallback to reach for.
 
 > Upgrading from 0.1.x: the axis was relabelled from literal stroke widths (0.5–3.0) to
 > 100–900. Replace `weight: 0.5..3.0` calls with values from the table above; an omitted
@@ -98,9 +100,16 @@ example/                          example app
 
 ## Notes
 
-- The whole font is about 8.8 MB in debug builds. Release builds rely on Flutter's
-  `--tree-shake-icons` (on by default) to keep only the icons you use. Picking `IconData`
-  dynamically (non-constant) pulls the entire font into the bundle.
+- The whole font is about 8.8 MB. Debug builds ship it as-is; release builds rely on
+  Flutter's `--tree-shake-icons` (on by default) to subset it to the code points your app
+  actually references.
+- `IconData` must be a compile-time constant. Flutter's icon tree shaker scans the app for
+  `IconData` instances, and if it finds one that is not constant it **fails the release
+  build** with `This application cannot tree shake icons fonts.` — it does not fall back to
+  bundling the whole font. The `HugeIcons` constants are `static const IconData`, so using
+  them directly, or picking from a `const` list of them, is fine. If you really do need to
+  construct an `IconData` at runtime, build with `--no-tree-shake-icons`; the full font is
+  then bundled.
 - 31 icons are drawn with two different stroke widths; a variable font applies one width per
   glyph, so those differences are lost.
 - Multi-layer `opacity` effects in the official data cannot be expressed by a single-color
